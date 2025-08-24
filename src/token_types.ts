@@ -7,6 +7,15 @@ export enum TokenTypes {
 
   Assign, //=
   Plus, //+
+  Minus, // -
+  Bang, // !
+  Asterisk, // *
+  Slash, // /
+  LessThan, // <
+  GreaterThan, // >
+
+  Equal, // ==
+  NotEqual, // !=
 
   Comma, //,
   Semicolon, //;
@@ -18,4 +27,9 @@ export enum TokenTypes {
 
   KwFunction, //function
   KwLet, // let
+  KwTrue, // true
+  KwFalse, // false
+  KwIf, // if
+  KwElse, // else
+  KwReturn, // return
 }

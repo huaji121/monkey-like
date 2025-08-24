@@ -1,7 +1,7 @@
 import { LookUpIdentifier } from "./keywords";
 import { Token } from "./token";
 import { TokenTypes } from "./token_types";
-import { isDigit, isIdentifier, isLitter } from "./utils";
+import { isDigit, isIdentifier, isLetter } from "./utils";
 
 export class Lexer {
   private position: number = 0;
@@ -46,6 +46,29 @@ export class Lexer {
     this.readPosition++;
   }
 
+  private peekChar() {
+    if (this.readPosition >= this.input.length) {
+      return "\0";
+    } else {
+      return this.input[this.readPosition];
+    }
+  }
+
+  private newTowCharToken(
+    expectedChar: String,
+    ifTrue: TokenTypes,
+    ifFalse: TokenTypes
+  ) {
+    let result;
+    if (this.peekChar() === expectedChar) {
+      this.readNextChar();
+      result = new Token(ifTrue);
+    } else {
+      result = new Token(ifFalse);
+    }
+    return result;
+  }
+
   public getNextToken() {
     let token: Token;
 
@@ -53,22 +76,42 @@ export class Lexer {
 
     switch (this.currentChar) {
       case "=":
-        token = new Token(TokenTypes.Assign);
+        token = this.newTowCharToken("=", TokenTypes.Equal, TokenTypes.Assign);
+        break;
+      case "+":
+        token = new Token(TokenTypes.Plus);
+        break;
+      case "-":
+        token = new Token(TokenTypes.Minus);
+        break;
+      case "!":
+        token = this.newTowCharToken("=", TokenTypes.NotEqual, TokenTypes.Bang);
+        break;
+      case "*":
+        token = new Token(TokenTypes.Asterisk);
+        break;
+      case "/":
+        token = new Token(TokenTypes.Slash);
+        break;
+      case "<":
+        token = new Token(TokenTypes.LessThan);
+        break;
+      case ">":
+        token = new Token(TokenTypes.GreaterThan);
+        break;
+
+      case ",":
+        token = new Token(TokenTypes.Comma);
         break;
       case ";":
         token = new Token(TokenTypes.Semicolon);
         break;
+
       case "(":
         token = new Token(TokenTypes.LParen);
         break;
       case ")":
         token = new Token(TokenTypes.RParen);
-        break;
-      case ",":
-        token = new Token(TokenTypes.Comma);
-        break;
-      case "+":
-        token = new Token(TokenTypes.Plus);
         break;
       case "{":
         token = new Token(TokenTypes.LBrace);
@@ -76,12 +119,14 @@ export class Lexer {
       case "}":
         token = new Token(TokenTypes.RBrace);
         break;
+
       case "\0":
         token = new Token(TokenTypes.Eof);
         break;
 
       default:
-        if (isLitter(this.currentChar)) {
+        /**Identifier */
+        if (isLetter(this.currentChar)) {
           const identifier = this.readIdentifier();
           const tokenType = LookUpIdentifier(identifier);
           if (tokenType === TokenTypes.Identifier) {
@@ -91,11 +136,13 @@ export class Lexer {
           }
           return token;
         } else if (isDigit(this.currentChar)) {
+          /**Integer */
           const integerConst = this.readInteger();
           token = new Token(TokenTypes.Integer, integerConst);
 
           return token;
         } else {
+          /**Error */
           token = new Token(TokenTypes.Illegal);
         }
         break;
@@ -105,11 +152,10 @@ export class Lexer {
   }
 
   public *getTokens() {
-    let tok: Token = this.getNextToken();
-    yield tok;
-    while (tok.type !== TokenTypes.Eof) {
+    let tok: Token;
+    do {
       tok = this.getNextToken();
       yield tok;
-    }
+    } while (tok.type !== TokenTypes.Eof);
   }
 }
